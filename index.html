@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto animator</title>
+<meta name="claude:search" content="A 3D auto-rigging and animation tool that runs in the browser. Open a GLB, FBX, OBJ or STL model; it finds the joints, builds a skeleton, and plays motions such as walk, run, jump, wave and dance. Adjust speed and size, drag joints to fix them, then save an animated GLB or a video. A bright yellow stage with a motion picker beside it, similar to Mixamo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<main>
+<section id="stage" aria-label="Stage">
+  <canvas id="view" aria-label="3D view of the model. Drag to turn it, scroll to zoom."></canvas>
+  <header><h1>Auto animator</h1><p id="name"></p></header>
+  <div id="tools"><button id="bones" aria-pressed="false">Bones</button><button id="fix" aria-pressed="false">Fix joints</button><button id="reframe">Centre view</button></div>
+  <div id="fixbar" hidden><p id="tip">Drag a joint to where the body really bends.</p><label><input type="checkbox" id="mirror" checked> Move both sides</label><button id="undo">Undo</button><button id="refind">Find again</button><button id="done">Done</button></div>
+  <p id="status" role="status">Loading the 3D engine</p>
+  <div id="dropnote" aria-hidden="true">Drop it on the stage</div>
+  <div id="time"><button id="play">Pause</button><input type="range" id="scrub" min="0" max="33" value="0" aria-label="Frame"><output id="frame">0 / 0</output></div>
+</section>
+<aside aria-label="Controls">
+  <div class="box"><button id="pick" class="big">Open a 3D model</button><input type="file" id="file" multiple hidden accept=".glb,.gltf,.bin,.fbx,.obj,.mtl,.stl,.ply,.dae,.zip,.png,.jpg,.jpeg,.webp,.tga">
+    <p class="note">GLB, glTF, FBX, OBJ, STL, PLY, DAE or a ZIP. The model stays on your device.</p>
+    <div class="row"><span>Or try a sample</span><div id="samples" class="seg"></div></div></div>
+  <div class="box" id="rigBox" hidden><h2>Skeleton</h2><div id="rigs" class="seg"></div></div>
+  <div class="box" id="typeBox"><h2>Body</h2><div id="types" class="seg"></div>
+    <div id="turnBox" class="pair"><button id="turn">Turn 90°</button><button id="tipUp">Stand it up</button></div><p class="note">The model should face the way it walks.</p></div>
+  <div class="box" id="fused" hidden><h2>Arms are standing still</h2><p class="note">They touch the body in this model, so they move with it. To animate them, choose Fix joints and place the shoulders, elbows and wrists. A version with the arms held out works best.</p></div>
+  <div class="box"><h2>Motion</h2><div id="motions"></div><div id="fileClips" hidden><h3>Already in the file</h3><div id="clips"></div></div></div>
+  <div class="box" id="tune"><h2>Adjust</h2>
+    <label class="slide" for="speed">Speed<output id="speedOut">100%</output><input type="range" id="speed" min=".4" max="2" step=".05" value="1"></label>
+    <label class="slide" for="amount">Size of movement<output id="amountOut">100%</output><input type="range" id="amount" min=".3" max="1.6" step=".05" value="1"></label>
+    <label class="slide" id="spreadBox" for="spread">Arms away from body<output id="spreadOut">0°</output><input type="range" id="spread" min="-.3" max=".7" step=".02" value="0"></label>
+    <button id="resetTune" class="text">Reset</button></div>
+  <div class="box" id="out"><h2>Save</h2><button id="save" class="big">Save animated GLB</button><div class="pair"><button id="saveAll">Every motion</button><button id="video">Video</button></div><p class="note">The GLB opens in Blender, Unity, Unreal and Godot. On claude.ai it arrives inside a ZIP.</p></div>
+</aside>
+</main>
+<script>addEventListener('error',e=>{if(!document.body.classList.contains('ready')){const s=document.getElementById('status');s.textContent='The 3D engine did not load. Check the connection and reload.';s.classList.add('bad')}},true)</script>
+<script type="module" src="js/app.js"></script>
+</body></html>
